@@ -91,7 +91,7 @@ export function FooterForm({ initialValues }: { initialValues: FooterSettings })
     .replaceAll('{holder}', values.copyrightHolder);
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div>
         <Typography.Title level={2} style={{ margin: 0 }}>
           Footer
@@ -153,7 +153,7 @@ export function FooterForm({ initialValues }: { initialValues: FooterSettings })
         >
           <Form.List name="links">
             {(fields, { add, remove, move }) => (
-              <Space direction="vertical" size={8} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={8} style={{ width: '100%' }}>
                 {fields.length === 0 ? (
                   <Typography.Text className="tf-muted">No footer links.</Typography.Text>
                 ) : null}
@@ -222,7 +222,7 @@ export function FooterForm({ initialValues }: { initialValues: FooterSettings })
         >
           <Form.List name="social">
             {(fields, { add, remove, move }) => (
-              <Space direction="vertical" size={8} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={8} style={{ width: '100%' }}>
                 {fields.length === 0 ? (
                   <Typography.Text className="tf-muted">No social links.</Typography.Text>
                 ) : null}

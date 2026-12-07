@@ -50,7 +50,7 @@ function DocumentEditor({ doc, form }: { doc: DocumentKey; form: ReturnType<type
   const showPreview = pane !== 'edit';
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <Row gutter={16}>
         <Col xs={24} md={12}>
           <Form.Item
@@ -144,7 +144,7 @@ export function LegalForm({ initialValues }: { initialValues: LegalSettings }) {
   const versionChanged = policyVersion !== initialValues.policyVersion;
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div>
         <Typography.Title level={2} style={{ margin: 0 }}>
           Legal

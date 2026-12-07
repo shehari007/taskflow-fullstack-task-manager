@@ -170,7 +170,7 @@ export function UsersTable({ actor, initial, initialQuery = DEFAULT_USERS_QUERY 
         dataIndex: 'status',
         key: 'status',
         render: (status: UserStatus, row) => (
-          <Space direction="vertical" size={2}>
+          <Space orientation="vertical" size={2}>
             {/* Icon plus wording, so the state is never carried by colour alone. */}
             <Tag
               color={status === 'active' ? 'success' : 'error'}
@@ -307,7 +307,7 @@ export function UsersTable({ actor, initial, initialQuery = DEFAULT_USERS_QUERY 
 
   return (
     <>
-      <Space direction="vertical" size={16} style={{ width: '100%' }}>
+      <Space orientation="vertical" size={16} style={{ width: '100%' }}>
         <div className="tf-page-header" style={{ marginBottom: 0 }}>
           <div>
             <Typography.Title level={2} style={{ margin: 0 }}>

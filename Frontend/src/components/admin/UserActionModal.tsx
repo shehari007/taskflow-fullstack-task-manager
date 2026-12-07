@@ -425,7 +425,7 @@ export function UserActionModal({ action, target, onClose, onDone }: Props) {
         ) : null}
 
         {action === 'delete' ? (
-          <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={12} style={{ width: '100%' }}>
             <Alert
               type="error"
               showIcon

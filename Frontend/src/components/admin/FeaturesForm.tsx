@@ -89,7 +89,7 @@ export function FeaturesForm({
           okButtonProps: { danger: true },
           cancelText: 'Cancel',
           content: (
-            <Space direction="vertical" size={10}>
+            <Space orientation="vertical" size={10}>
               <Typography.Paragraph style={{ marginBottom: 0 }}>
                 Every request from every account except <Tag color="red">root</Tag> is answered with
                 a 503 and the maintenance message. That includes other administrators: an admin who
@@ -109,7 +109,7 @@ export function FeaturesForm({
   );
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div>
         <Typography.Title level={2} style={{ margin: 0 }}>
           Features

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { unstable_rethrow } from 'next/navigation';
 import { cache } from 'react';
 import type { PublicSettings, User } from '@/types/api';
 
@@ -94,7 +95,12 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     const body = (await response.json()) as { user: User };
     return body.user;
   } catch (error) {
-    // A throw here is a transport failure: the API is down, or API_ORIGIN is
+    // `cookies()` throws on purpose while Next.js decides whether a route can
+    // be prerendered. That signal has to reach Next.js; swallowing it here is
+    // what used to print "Could not reach the API" for every page at build time.
+    unstable_rethrow(error);
+
+    // Anything left is a transport failure: the API is down, or API_ORIGIN is
     // wrong. It is never "the session expired", so say so plainly.
     console.warn(
       `[taskflow] Could not reach the API at ${API_ORIGIN}. Is it running, and ` +
@@ -111,7 +117,8 @@ export async function serverGet<T>(path: string): Promise<T | null> {
     const response = await serverFetch(path, { cache: 'no-store' });
     if (!response.ok) return null;
     return (await response.json()) as T;
-  } catch {
+  } catch (error) {
+    unstable_rethrow(error);
     return null;
   }
 }

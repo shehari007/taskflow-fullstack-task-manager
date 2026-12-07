@@ -545,7 +545,7 @@ export function ApiDocs({ canonicalBaseUrl }: { canonicalBaseUrl: string }) {
                 title: 'Endpoints',
                 key: 'endpoints',
                 render: (_value, row) => (
-                  <Space direction="vertical" size={2}>
+                  <Space orientation="vertical" size={2}>
                     {SCOPE_INFO[row.scope].endpoints.map((endpoint) => (
                       <Text code key={endpoint} style={{ whiteSpace: 'nowrap' }}>
                         {endpoint}
@@ -865,7 +865,7 @@ export function ApiDocs({ canonicalBaseUrl }: { canonicalBaseUrl: string }) {
           ]}
         />
 
-        <Space direction="vertical" size={8} style={{ marginTop: '1.25rem', width: '100%' }}>
+        <Space orientation="vertical" size={8} style={{ marginTop: '1.25rem', width: '100%' }}>
           <Link href="/settings/tokens">
             <Button block icon={<ApiOutlined />}>
               Your tokens

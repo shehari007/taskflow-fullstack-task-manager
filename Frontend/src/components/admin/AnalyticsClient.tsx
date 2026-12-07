@@ -293,7 +293,7 @@ export function AnalyticsClient({
   };
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div className="tf-page-header" style={{ marginBottom: 0 }}>
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>
@@ -377,7 +377,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={summary?.totals.pageViews ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
           </Card>
         </Col>
@@ -391,7 +391,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={summary?.totals.uniqueVisitors ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
           </Card>
         </Col>
@@ -405,7 +405,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={summary?.totals.events ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
           </Card>
         </Col>
@@ -649,7 +649,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={installation?.activeUsers?.daily ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
               Signed in within 24 hours
@@ -666,7 +666,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={installation?.activeUsers?.weekly ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
               Signed in within 7 days
@@ -683,7 +683,7 @@ export function AnalyticsClient({
                 </Space>
               }
               value={installation?.activeUsers?.monthly ?? 0}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
               Signed in within 30 days

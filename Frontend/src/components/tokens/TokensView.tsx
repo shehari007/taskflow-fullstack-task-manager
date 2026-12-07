@@ -144,7 +144,7 @@ function NoTokens({ onCreate }: { onCreate: () => void }) {
       image={<ApiOutlined aria-hidden style={{ fontSize: '2.75rem', color: 'var(--tf-text-subtle)' }} />}
       styles={{ image: { height: 'auto', marginBottom: '0.75rem' } }}
       description={
-        <Space direction="vertical" size={6} style={{ maxWidth: '46ch', margin: '0 auto' }}>
+        <Space orientation="vertical" size={6} style={{ maxWidth: '46ch', margin: '0 auto' }}>
           <Typography.Text strong>No API tokens yet</Typography.Text>
           <Typography.Text className="tf-muted">
             A token lets something outside TaskFlow read your own tasks: a widget on
@@ -235,7 +235,7 @@ export function TokensView({ initial }: { initial: TokensResponse | null }) {
           const state = tokenState(row);
 
           return (
-            <Space direction="vertical" size={2}>
+            <Space orientation="vertical" size={2}>
               <Typography.Text
                 strong
                 delete={state === 'revoked'}
@@ -438,7 +438,7 @@ export function TokensView({ initial }: { initial: TokensResponse | null }) {
         {showEmptyState ? (
           <NoTokens onCreate={() => setCreateOpen(true)} />
         ) : (
-          <Space direction="vertical" size={12} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={12} style={{ width: '100%' }}>
             <Space wrap style={{ justifyContent: 'space-between', width: '100%' }}>
               <Typography.Text className="tf-muted">
                 A token can only read, never write. Revoke anything you no longer

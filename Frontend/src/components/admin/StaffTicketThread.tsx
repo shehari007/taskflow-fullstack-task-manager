@@ -125,7 +125,7 @@ function MessageBlock({ message }: { message: StaffTicketMessage }) {
       </Typography.Paragraph>
 
       {message.attachments && message.attachments.length > 0 ? (
-        <Space direction="vertical" size={2} style={{ marginTop: 10 }}>
+        <Space orientation="vertical" size={2} style={{ marginTop: 10 }}>
           {message.attachments.map((file) => (
             <a
               key={file.id}
@@ -238,7 +238,7 @@ export function StaffTicketThread({ ticketId, initial, actor }: Props) {
   const agent = ticket.userAgent ? describeUserAgent(ticket.userAgent) : null;
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div>
         <Link href="/admin/support">
           <ArrowLeftOutlined aria-hidden /> Back to the queue
@@ -283,9 +283,9 @@ export function StaffTicketThread({ ticketId, initial, actor }: Props) {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={15} xl={16}>
-          <Space direction="vertical" size={16} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={16} style={{ width: '100%' }}>
             <Card size="small" title={`Conversation (${messages.length})`}>
-              <Space direction="vertical" size={10} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={10} style={{ width: '100%' }}>
                 {messages.map((entry) => (
                   <MessageBlock key={entry.id} message={entry} />
                 ))}
@@ -411,9 +411,9 @@ export function StaffTicketThread({ ticketId, initial, actor }: Props) {
         </Col>
 
         <Col xs={24} lg={9} xl={8}>
-          <Space direction="vertical" size={16} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={16} style={{ width: '100%' }}>
             <Card size="small" title="Triage">
-              <Space direction="vertical" size={12} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={12} style={{ width: '100%' }}>
                 {/* Captions are plain text with `aria-label` on the control
                     rather than a wrapping `<label>`: a click on a label forwards
                     to the input inside the combobox, which opens the dropdown
@@ -500,7 +500,7 @@ export function StaffTicketThread({ ticketId, initial, actor }: Props) {
             </Card>
 
             <Card size="small" title="Requester">
-              <Space direction="vertical" size={10} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={10} style={{ width: '100%' }}>
                 <Space size={10}>
                   <Avatar
                     size={40}

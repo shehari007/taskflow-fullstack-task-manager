@@ -74,7 +74,7 @@ export function AssetUpload({
   };
 
   return (
-    <Space direction="vertical" size={8} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={8} style={{ width: '100%' }}>
       <div
         style={{
           height: previewHeight,

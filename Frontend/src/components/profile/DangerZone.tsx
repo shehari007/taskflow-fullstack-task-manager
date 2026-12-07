@@ -39,7 +39,7 @@ export function DangerZone({ user }: { user: User }) {
   }
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="large" style={{ width: '100%' }}>
       <section>
         <Typography.Title level={4} style={{ marginTop: 0 }}>
           Export my data

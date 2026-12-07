@@ -384,7 +384,7 @@ export function TicketThread({
       </Card>
 
       <Card title={closed ? 'Reply and reopen' : 'Reply'}>
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           {closed ? (
             /*
              * A closed ticket keeps its composer on purpose.

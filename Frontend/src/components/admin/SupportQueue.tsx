@@ -293,7 +293,7 @@ export function SupportQueue({
           const who = requesterOf(row);
 
           return (
-            <Space direction="vertical" size={0} style={{ minWidth: 0 }}>
+            <Space orientation="vertical" size={0} style={{ minWidth: 0 }}>
               <Space size={6} wrap>
                 <Typography.Text>{who.name}</Typography.Text>
                 {/* The distinction that matters when replying: there is no
@@ -373,7 +373,7 @@ export function SupportQueue({
 
           return (
             <Tooltip title={dayjs(when).format('dddd D MMMM YYYY, HH:mm')}>
-              <Space direction="vertical" size={0}>
+              <Space orientation="vertical" size={0}>
                 {/* Server and client disagree on "3 minutes ago" by a few
                     seconds; suppressing keeps the server's text rather than
                     logging a hydration error over it. */}
@@ -445,7 +445,7 @@ export function SupportQueue({
   );
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div className="tf-page-header" style={{ marginBottom: 0 }}>
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>
@@ -474,7 +474,7 @@ export function SupportQueue({
               // A placeholder while the figure is still in flight, never a zero:
               // "0 open tickets" is a claim, and it is the wrong one.
               value={counts ? counts.open : '...'}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
               Not yet resolved or closed.
@@ -492,7 +492,7 @@ export function SupportQueue({
                 </Space>
               }
               value={counts ? counts.awaitingReply : '...'}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Space size={8} wrap>
               <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
@@ -522,7 +522,7 @@ export function SupportQueue({
                 </Space>
               }
               value={counts ? counts.resolvedToday : '...'}
-              valueStyle={{ fontSize: 26, fontWeight: 600 }}
+              styles={{ content: { fontSize: 26, fontWeight: 600 } }}
             />
             <Typography.Text className="tf-muted" style={{ fontSize: 12 }}>
               Settled since midnight.
@@ -532,7 +532,7 @@ export function SupportQueue({
       </Row>
 
       <Card size="small">
-        <Space direction="vertical" size={12} style={{ width: '100%' }}>
+        <Space orientation="vertical" size={12} style={{ width: '100%' }}>
           <Space wrap size={12} style={{ width: '100%' }}>
             {/* The one filter this screen exists for, so it is a button rather
                 than the sixth entry in a row of dropdowns. `aria-pressed` is

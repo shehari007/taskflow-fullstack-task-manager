@@ -101,7 +101,7 @@ export function AuditTable({ initial, initialQuery = DEFAULT_AUDIT_QUERY }: Prop
         key: 'actorUsername',
         render: (username: string | null, row) =>
           username ? (
-            <Space direction="vertical" size={0}>
+            <Space orientation="vertical" size={0}>
               <Typography.Text>{username}</Typography.Text>
               {row.actorId === null ? (
                 <Typography.Text className="tf-muted" style={{ fontSize: 11 }}>
@@ -118,7 +118,7 @@ export function AuditTable({ initial, initialQuery = DEFAULT_AUDIT_QUERY }: Prop
         key: 'target',
         render: (_value, row) =>
           row.targetType ? (
-            <Space direction="vertical" size={0}>
+            <Space orientation="vertical" size={0}>
               <Typography.Text style={{ fontSize: 13 }}>{row.targetType}</Typography.Text>
               {row.targetId ? (
                 <Typography.Text
@@ -149,7 +149,7 @@ export function AuditTable({ initial, initialQuery = DEFAULT_AUDIT_QUERY }: Prop
   const pagination = data?.pagination;
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div className="tf-page-header" style={{ marginBottom: 0 }}>
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>

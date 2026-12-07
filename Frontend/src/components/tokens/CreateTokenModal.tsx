@@ -170,7 +170,7 @@ export function CreateTokenModal({
           ]}
         >
           <Checkbox.Group style={{ width: '100%' }}>
-            <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <Space orientation="vertical" size={12} style={{ width: '100%' }}>
               {availableScopes.map((scope) => (
                 <Checkbox key={scope} value={scope} style={{ alignItems: 'flex-start' }}>
                   <span style={{ display: 'block' }}>

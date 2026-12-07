@@ -131,7 +131,7 @@ function FigureCard({
         value={value}
         // Proportional figures: `tabular-nums` makes a large standalone number
         // look loose. It belongs in the tables, not here.
-        valueStyle={{ fontSize: 26, fontWeight: 600 }}
+        styles={{ content: { fontSize: 26, fontWeight: 600 } }}
       />
       {note ? <div style={{ fontSize: 12, marginTop: 4 }}>{note}</div> : null}
     </Card>
@@ -251,7 +251,7 @@ export function PersonalAnalytics({ initial, defaultFrom, defaultTo }: Props) {
   const heatmapTo = heatmap[heatmap.length - 1]?.date ?? range[1].format('YYYY-MM-DD');
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div className="tf-page-header" style={{ marginBottom: 0 }}>
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>
@@ -667,7 +667,7 @@ export function PersonalAnalytics({ initial, defaultFrom, defaultTo }: Props) {
                 Not enough completions yet to see a pattern.
               </Typography.Text>
             ) : (
-              <Space direction="vertical" size={20} style={{ width: '100%' }}>
+              <Space orientation="vertical" size={20} style={{ width: '100%' }}>
                 {/* Each figure and its note are one block, so the Space gap falls
                     between the two insights rather than between a number and the
                     sentence explaining it. */}
@@ -680,7 +680,7 @@ export function PersonalAnalytics({ initial, defaultFrom, defaultTo }: Props) {
                       </Space>
                     }
                     value={busiestDay ?? 'N/A'}
-                    valueStyle={{ fontSize: 22, fontWeight: 600 }}
+                    styles={{ content: { fontSize: 22, fontWeight: 600 } }}
                   />
                   {/* The API reports which day is the modal one, not how many
                       landed on it, so there is no count to put here. */}
@@ -698,7 +698,7 @@ export function PersonalAnalytics({ initial, defaultFrom, defaultTo }: Props) {
                       </Space>
                     }
                     value={busiestHour ?? 'N/A'}
-                    valueStyle={{ fontSize: 22, fontWeight: 600 }}
+                    styles={{ content: { fontSize: 22, fontWeight: 600 } }}
                   />
                   {/* An hour of the day means nothing without the clock it was
                       read on, and the server tells us which one it bucketed by. */}

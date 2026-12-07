@@ -75,7 +75,7 @@ function ChangePassword({ username }: { username: string }) {
   }
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%', maxWidth: 480 }}>
+    <Space orientation="vertical" size="middle" style={{ width: '100%', maxWidth: 480 }}>
       <Typography.Paragraph className="tf-muted" style={{ marginBottom: 0 }}>
         Changing your password signs out every other device. This one stays signed in.
       </Typography.Paragraph>

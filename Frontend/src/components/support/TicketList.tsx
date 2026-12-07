@@ -85,7 +85,7 @@ function NoTickets({ onCreate }: { onCreate: () => void }) {
       }
       styles={{ image: { height: 'auto', marginBottom: '0.75rem' } }}
       description={
-        <Space direction="vertical" size={6} style={{ maxWidth: '46ch', margin: '0 auto' }}>
+        <Space orientation="vertical" size={6} style={{ maxWidth: '46ch', margin: '0 auto' }}>
           <Typography.Text strong>No tickets yet</Typography.Text>
           <Typography.Text className="tf-muted">
             This is where you reach the people who run TaskFlow. Report something that
@@ -107,7 +107,7 @@ function NoMatches({ onClear }: { onClear: () => void }) {
   return (
     <Empty
       description={
-        <Space direction="vertical" size={6}>
+        <Space orientation="vertical" size={6}>
           <Typography.Text strong>Nothing matches those filters</Typography.Text>
           <Typography.Text className="tf-muted">
             Try a different status, or clear the search.
@@ -219,7 +219,7 @@ export function TicketList({ initialData, initialFilters }: TicketListProps) {
         key: 'subject',
         fixed: 'left',
         render: (subject: string, row) => (
-          <Space direction="vertical" size={2} style={{ maxWidth: '38ch' }}>
+          <Space orientation="vertical" size={2} style={{ maxWidth: '38ch' }}>
             <Space size={6} wrap>
               <Typography.Text className="tf-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {ticketReference(row.number)}

@@ -188,7 +188,7 @@ function StatCard({
           </span>
         }
         value={value}
-        valueStyle={{ color: tone, fontWeight: 600 }}
+        styles={{ content: { color: tone, fontWeight: 600 } }}
       />
       {note ? (
         <div style={{ marginTop: 6, fontSize: '0.8125rem', color: token.colorTextSecondary }}>

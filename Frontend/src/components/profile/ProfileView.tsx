@@ -270,7 +270,7 @@ export function ProfileView({
         <Col xs={24} lg={9}>
           <div className="tf-stack">
             <Card title="Photo">
-              <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+              <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
                 <Space align="center" size="middle" wrap>
                   <Avatar
                     size={72}

@@ -88,7 +88,7 @@ function RecoveryCodes({ codes }: { codes: string[] }) {
   }
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Alert
         type="warning"
         showIcon
@@ -213,7 +213,7 @@ export function MfaSetup() {
   const codesGateOpen = step !== 'codes' || acknowledged;
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Space align="center" wrap>
         <SafetyCertificateOutlined aria-hidden style={{ fontSize: '1.4rem' }} />
         <Typography.Text strong>Two-factor authentication</Typography.Text>
@@ -327,7 +327,7 @@ export function MfaSetup() {
         />
 
         {step === 'scan' && setupData ? (
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
             <Typography.Paragraph style={{ marginBottom: 0 }}>
               Scan this with Google Authenticator, 1Password, Aegis or any other TOTP app.
             </Typography.Paragraph>
@@ -410,7 +410,7 @@ export function MfaSetup() {
         ) : null}
 
         {step === 'codes' ? (
-          <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
             <RecoveryCodes codes={codes} />
             <Checkbox
               checked={acknowledged}
@@ -589,7 +589,7 @@ function RegenerateCodesModal({ open, onClose }: { open: boolean; onClose: () =>
       }
     >
       {showingCodes ? (
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+        <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
           <RecoveryCodes codes={codes} />
           <Checkbox
             checked={acknowledged}

@@ -159,7 +159,7 @@ export function SessionList({ initialSessions }: { initialSessions: SessionInfo[
   }
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
       <Typography.Paragraph className="tf-muted" style={{ marginBottom: 0 }}>
         Every browser and device currently signed in to your account. Anything you do
         not recognise should be signed out, and your password changed.
