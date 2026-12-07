@@ -48,15 +48,15 @@ export const brandingSchema = z.object({
 
 const brandingDefaults: z.infer<typeof brandingSchema> = {
   siteName: 'TaskFlow',
-  tagline: 'A modern, full-stack task manager built for focus.',
+  tagline: 'The open-source task manager you host yourself.',
   logoText: 'TaskFlow',
   logoAttachmentId: null,
   logoDarkAttachmentId: null,
   faviconAttachmentId: null,
   ogImageAttachmentId: null,
-  primaryColor: '#4f46e5',
-  accentColor: '#10b981',
-  borderRadius: 8,
+  primaryColor: '#3150c4',
+  accentColor: '#2f7d4f',
+  borderRadius: 6,
 };
 
 /* -------------------------------------------------------------------------- */
@@ -91,10 +91,17 @@ export const seoSchema = z.object({
 
 const seoDefaults: z.infer<typeof seoSchema> = {
   titleTemplate: '%s · TaskFlow',
-  defaultTitle: 'TaskFlow: Modern Task Management',
+  defaultTitle: 'TaskFlow: Open-Source, Self-Hosted Task Manager',
   defaultDescription:
-    'Plan, track and finish your work. TaskFlow is an open-source task manager with file attachments, professional exports and a built-in admin console.',
-  keywords: ['task manager', 'todo app', 'productivity', 'open source', 'self-hosted'],
+      'Free, open-source task manager you host yourself: priorities, due dates, a Kanban board, file attachments, six export formats and two-factor sign-in.',
+  keywords: [
+      'task manager',
+      'self-hosted task manager',
+      'open-source todo app',
+      'kanban board',
+      'productivity',
+      'postgresql',
+    ],
   indexingEnabled: true,
   canonicalBaseUrl: '',
   twitterHandle: '',
@@ -141,7 +148,7 @@ const footerDefaults: z.infer<typeof footerSchema> = {
     { label: 'Terms', href: '/legal/terms' },
     { label: 'Cookies', href: '/legal/cookies' },
   ],
-  social: [{ platform: 'github', href: 'https://github.com/shehari007/full-stack-todo-web-app' }],
+  social: [{ platform: 'github', href: 'https://github.com/shehari007/taskflow-fullstack-task-manager' }],
 };
 
 /* -------------------------------------------------------------------------- */
@@ -306,15 +313,15 @@ export const aboutSchema = z.object({
 });
 
 const aboutDefaults: z.infer<typeof aboutSchema> = {
-  version: '2.1.0',
+  version: '3.0.0',
   releaseChannel: 'stable',
   sidebarSubtitle: 'Task management',
   showVersion: true,
   showCredits: true,
-  repositoryUrl: 'https://github.com/shehari007/full-stack-todo-web-app',
-  changelogUrl: 'https://github.com/shehari007/full-stack-todo-web-app/releases',
+  repositoryUrl: 'https://github.com/shehari007/taskflow-fullstack-task-manager',
+  changelogUrl: 'https://github.com/shehari007/taskflow-fullstack-task-manager/releases',
   documentationUrl: '/docs/api',
-  supportUrl: 'https://github.com/shehari007/full-stack-todo-web-app/issues',
+  supportUrl: 'https://github.com/shehari007/taskflow-fullstack-task-manager/issues',
   authorName: 'Muhammad Sheharyar Butt',
   authorUrl: 'https://github.com/shehari007',
   creditTemplate: 'Built by {author}',

@@ -22,6 +22,13 @@
       "when": 1786021217914,
       "tag": "0002_support_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796644574826,
+      "tag": "0003_v3_release_defaults",
+      "breakpoints": true
     }
   ]
 }

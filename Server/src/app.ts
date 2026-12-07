@@ -163,7 +163,7 @@ export function createApp(): Express {
       name: 'TaskFlow API',
       version: process.env.npm_package_version ?? '2.0.0',
       status: 'ok',
-      docs: 'https://github.com/shehari007/full-stack-todo-web-app/blob/main/docs/API.md',
+      docs: 'https://github.com/shehari007/taskflow-fullstack-task-manager/blob/main/docs/API.md',
     });
   });
 

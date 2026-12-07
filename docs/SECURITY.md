@@ -22,7 +22,7 @@ are given so you can check any claim against the source.
 
 Please report security issues privately through GitHub Security Advisories:
 
-<https://github.com/shehari007/full-stack-todo-web-app/security/advisories/new>
+<https://github.com/shehari007/taskflow-fullstack-task-manager/security/advisories/new>
 
 Do **not** open a public issue or pull request for a vulnerability. A public
 issue is a disclosure: it tells every operator running this code about the
