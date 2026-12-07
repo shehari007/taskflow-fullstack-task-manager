@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="https://github.com/shehari007/full-stack-todo-web-app/blob/main/Frontend/public/main-logo.png?raw=true" height="150" width="150" alt="TaskFlow">
+<img src="https://github.com/shehari007/taskflow-fullstack-task-manager/blob/main/Frontend/public/main-logo.png?raw=true" height="150" width="150" alt="TaskFlow">
 
 # TaskFlow
 
-**A self-hosted task manager with file attachments, professional exports, and a built-in admin console.**
+**The open-source task manager you host yourself: a list and a Kanban board, file attachments stored in PostgreSQL, six export formats, two-factor sign-in and a built-in admin console.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](https://nextjs.org)
@@ -13,11 +13,9 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
-[Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [Documentation](#documentation) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md)
+[Quick start](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [Keyboard shortcuts](#keyboard-shortcuts) · [Documentation](#documentation) · [Deployment](docs/DEPLOYMENT.md) · [Security](docs/SECURITY.md)
 
-<!-- Add your deployment here, e.g.
-[**Live demo**](https://your-demo-url) · sign in as `demo` / `demo`
--->
+[**Live site**](https://taskflow.msyb.dev)
 
 <br/>
 
@@ -43,13 +41,22 @@ Everything lives in one PostgreSQL database (including uploaded files), so a bac
 - [Scripts](#scripts)
 - [Testing](#testing)
 - [Documentation](#documentation)
+- [Upgrading from v2](#upgrading-from-v2)
 - [Contributing](#contributing)
 - [License](#license)
 
 ## Screenshots
 
-Every image below is the running application, captured at 1440x900 against a
+Every image below is the running application, captured at 1600x1000 against a
 seeded database. Nothing is a mockup.
+
+### The board
+
+One column per status. Drag a card to move it, or use the card's menu (every
+move is available from the keyboard too). The board takes the same filters as
+the list, and `?view=board` makes it a link you can bookmark.
+
+<img src="Screenshots/board-light.png" alt="The Kanban board with To do, In progress and Done columns, each card showing its priority, due date and tags" width="900">
 
 ### The task list
 
@@ -92,27 +99,32 @@ Changing the primary colour re-themes the entire application without a redeploy.
 
 <table>
   <tr>
-    <td width="50%"><img src="Screenshots/landing-light.png" alt="The marketing landing page, with the product menu open in the header"></td>
+    <td width="50%"><img src="Screenshots/landing-light.png" alt="The landing page hero: the product name, tagline and calls to action beside a drawn preview of a day's tasks"></td>
+    <td width="50%"><img src="Screenshots/login.png" alt="The sign-in page, with the numbered feature list on an ink panel beside the form"></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="Screenshots/contact.png" alt="The public contact form, with category selection and a character counter"></td>
+    <td width="50%"></td>
   </tr>
 </table>
 
 ### At 390px
 
-The same screens on a phone. The sidebar becomes a drawer and the filter bar
-collapses; nothing is hidden or cut off.
+The same screens on a phone. The sidebar becomes a drawer, the filter bar
+collapses and the board scrolls one column at a time; nothing is hidden or cut
+off.
 
 <p align="center">
-  <img src="Screenshots/mobile-tasks.png" alt="The task list on a phone, with the sidebar collapsed behind a menu button" width="260">
+  <img src="Screenshots/mobile-tasks.png" alt="The board on a phone, showing the To do column with the next column peeking in from the right" width="260">
   &nbsp;&nbsp;
-  <img src="Screenshots/mobile-landing.png" alt="The landing page on a phone in dark mode" width="260">
+  <img src="Screenshots/mobile-landing.png" alt="The landing page on a phone" width="260">
 </p>
 
 ## Features
 
 ### Tasks
 
-Titles, rich descriptions, four priority levels, three states, due dates, free-form tags and manual ordering. PostgreSQL full-text search across titles and descriptions, filtering by any combination of status, priority, tag, due-date range or overdue-ness, and bulk actions over a selection. Deletes are soft, so an accidental removal is one click away from being undone.
+Titles, rich descriptions, four priority levels, three states, due dates, free-form tags and manual ordering, shown as a list or as a Kanban board. Board cards move by drag and drop or from their menu, and the change is drawn immediately and reconciled with the server afterwards. PostgreSQL full-text search across titles and descriptions, filtering by any combination of status, priority, tag, due-date range or overdue-ness, and bulk actions over a selection. Deletes are soft, so an accidental removal is one click away from being undone.
 
 ### Attachments stored in PostgreSQL
 
@@ -212,6 +224,27 @@ The console is a CMS for the whole site:
 
 First-party analytics with no third-party scripts and no advertising cookies. Visitors are counted using a daily-rotating HMAC, which cannot be reversed or used to follow someone across days. Nothing is recorded until analytics consent is given, `DNT`/`Sec-GPC` are honoured, and consent is stored in the database as well as a cookie so it is demonstrable.
 
+### Keyboard shortcuts
+
+Single keys, ignored while you are typing or a dialog is open. Press <kbd>?</kbd>
+anywhere in the app for the list.
+
+| Keys | Action |
+| --- | --- |
+| <kbd>N</kbd> | New task, from any page |
+| <kbd>/</kbd> | Search tasks |
+| <kbd>V</kbd> | Switch the task page between list and board |
+| <kbd>G</kbd> then <kbd>D</kbd> / <kbd>T</kbd> / <kbd>B</kbd> / <kbd>A</kbd> / <kbd>S</kbd> / <kbd>P</kbd> | Go to dashboard, tasks, board, analytics, support or profile |
+| <kbd>?</kbd> | Show the shortcut reference |
+
+### Search engines and sharing
+
+The landing page carries `SoftwareApplication`, `FAQPage`, `WebSite` and
+`Organization` structured data, every public page has a canonical URL and a
+1200x630 social preview (generated from the branding settings at `/og` until
+you upload your own), and `/sitemap.xml` lists only pages a crawler may index:
+signed-in routes, `noindex` pages and unwritten policies are left out.
+
 ## Architecture
 
 ```text
@@ -240,8 +273,8 @@ The browser never calls the API directly. `next.config.ts` rewrites `/api/*` to 
 **Requirements:** Node.js 20.9+, PostgreSQL 13+, npm.
 
 ```bash
-git clone https://github.com/shehari007/full-stack-todo-web-app.git
-cd full-stack-todo-web-app
+git clone https://github.com/shehari007/taskflow-fullstack-task-manager.git
+cd taskflow-fullstack-task-manager
 ```
 
 ### 1. Database
@@ -323,7 +356,7 @@ Root can do everything an admin can, plus create users, change roles, reset pass
 ## Project layout
 
 ```text
-full-stack-todo-web-app/
+taskflow-fullstack-task-manager/
 ├── Server/                     Express 5 API (TypeScript, native ESM)
 │   ├── src/
 │   │   ├── config/             env validation, CMS settings registry
@@ -363,6 +396,7 @@ Each API module follows the same three-file convention (`*.routes.ts` for HTTP, 
 | `npm run db:seed` | Create root + default settings (idempotent) |
 | `npm run db:studio` | Browse the database |
 | `npm run gen:secret` | Generate correctly-sized secrets |
+| `npm test` | Unit tests (no database needed) |
 | `npm run test:smoke` | End-to-end test against a running server |
 | `npm run test:security` | Security regression tests |
 | `npm run test:tokens` | Personal access token and public API tests |
@@ -375,11 +409,18 @@ Each API module follows the same three-file convention (`*.routes.ts` for HTTP, 
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and serve |
 | `npm run typecheck` | Type-check |
+| `npm run lint` | ESLint with the Next.js rule set |
+| `npm run format` | Prettier, using the committed `.prettierrc.json` |
 
 ## Testing
 
-The API ships with three test suites that run against a real server and a real
-database, because the things worth testing here (authorisation, isolation,
+`npm test` in `Server/` runs the unit tests: settings schemas and their
+defaults, Argon2id hashing, field encryption, API tokens, TOTP replay
+protection and the request schemas. They need no database and finish in well
+under a second.
+
+The API also ships with four suites that run against a real server and a real
+database, because the things worth testing there (authorisation, isolation,
 revocation) are invisible to a unit test.
 
 ```bash
@@ -397,7 +438,8 @@ Run `test:security` last in a single session. It deliberately trips the sign-in
 rate limiter, which will make any auth request after it fail.
 
 They create test data under the account they sign in with, so point them at a
-development database. All three run in CI against a Postgres service container.
+development database. The GitHub Actions workflows that run them are set to
+manual (`workflow_dispatch`) and can be started from the Actions tab.
 
 ## Documentation
 
@@ -408,6 +450,15 @@ development database. All three run in CI against a Postgres service container.
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model, controls, hardening checklist, disclosure |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Docker, Vercel, Supabase, environment reference |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Conventions and how to get a PR merged |
+
+## Upgrading from v2
+
+Run `npm run db:migrate` in `Server/` after pulling. Migration `0003` brings an
+existing installation onto the 3.0 defaults (colours, corner radius, tagline,
+search title, description and keywords, the version shown in the footer, and
+the renamed repository links), but only for values that were never changed in
+the control panel. Anything an administrator set is left exactly as it was.
+There are no schema changes.
 
 ## Upgrading from v1
 
