@@ -297,7 +297,7 @@ export function AboutForm({
   const values: AboutSettings = { ...initialValues, ...(watched ?? {}) };
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <Space orientation="vertical" size={16} style={{ width: '100%' }}>
       <div>
         <Typography.Title level={2} style={{ margin: 0 }}>
           About
@@ -340,7 +340,7 @@ export function AboutForm({
                     extra={'Free text: it is displayed, never parsed. The sidebar adds the "v".'}
                     rules={[{ max: 24, message: 'At most 24 characters' }]}
                   >
-                    <Input maxLength={24} placeholder="2.1.0" />
+                    <Input maxLength={24} placeholder="3.0.0" />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={10}>

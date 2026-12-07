@@ -1,19 +1,33 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import Script from 'next/script';
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import { ThemeProvider, themeInitScript } from '@/providers/ThemeProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { CookieConsent } from '@/components/consent/CookieConsent';
 import { AnalyticsTracker } from '@/components/analytics/AnalyticsTracker';
 import { getCurrentUser, getPublicSettings } from '@/lib/server-api';
 import { FALLBACK_SETTINGS } from '@/lib/settings-defaults';
+import { ogImages } from '@/lib/seo';
 import './globals.css';
 
-const inter = Inter({
+/*
+ * Three families, each with one job: Geist for the interface, Bricolage
+ * Grotesque for headings, and Geist Mono for anything that is data (dates,
+ * counts, versions, keyboard keys). All three are variable fonts, so each is a
+ * single file however many weights the pages use.
+ *
+ * `swap` shows fallback text immediately rather than blocking paint on the
+ * webfont, which is what the "avoid invisible text" audit checks for.
+ */
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+const display = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-sans',
-  // `swap` shows fallback text immediately rather than blocking paint on the
-  // webfont, which is what the "avoid invisible text" audit checks for.
+  variable: '--font-display',
   display: 'swap',
+  // Only the display cut is used, so the width and optical-size axes are left
+  // at their defaults rather than shipped.
+  axes: ['opsz'],
 });
 
 /**
@@ -27,9 +41,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const { seo, branding } = settings;
 
   const base = seo.canonicalBaseUrl || process.env.NEXT_PUBLIC_SITE_URL || '';
+  // Without an uploaded image, `/og` draws a 1200x630 card from the branding
+  // settings. The square logo used before was cropped badly by every network
+  // that renders `summary_large_image`.
   const ogImage = branding.ogImageAttachmentId
     ? `/api/attachments/${branding.ogImageAttachmentId}`
-    : '/main-logo.png';
+    : '/og';
 
   return {
     ...(base ? { metadataBase: new URL(base) } : {}),
@@ -56,7 +73,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: branding.siteName,
       title: seo.defaultTitle,
       description: seo.defaultDescription,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: branding.siteName }],
+      images: ogImages(settings),
       ...(base ? { url: base } : {}),
     },
 
@@ -94,8 +111,8 @@ export const viewport: Viewport = {
   // Never lock zoom: pinch-to-zoom is an accessibility requirement.
   maximumScale: 5,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1117' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f5f1' },
+    { media: '(prefers-color-scheme: dark)', color: '#121210' },
   ],
 };
 
@@ -140,15 +157,49 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     description: settings.seo.defaultDescription,
   };
 
+  const siteUrl = (settings.seo.canonicalBaseUrl || process.env.NEXT_PUBLIC_SITE_URL || '').replace(
+    /\/$/,
+    '',
+  );
+
+  /** Names the site itself, which is what search engines show as the result's site name. */
+  const websiteJsonLd = siteUrl
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: settings.branding.siteName,
+        url: `${siteUrl}/`,
+        description: settings.seo.defaultDescription,
+        inLanguage: 'en',
+      }
+    : null;
+
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${sans.variable} ${mono.variable} ${display.variable}`}
+    >
       <head>
-        {/* Must run before first paint. See themeInitScript. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/*
+          Must run before first paint. See themeInitScript. `next/script` with
+          `beforeInteractive` is the supported way to put an inline script ahead
+          of hydration: a raw <script> element rendered by a component makes
+          React warn on every client render and is never executed by it.
+        */}
+        <Script id="tf-theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: toJsonLd(organizationJsonLd) }}
         />
+        {websiteJsonLd ? (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: toJsonLd(websiteJsonLd) }}
+          />
+        ) : null}
       </head>
       <body>
         <a href="#main" className="skip-link">

@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { ogImages } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactForm, type ContactConfig } from '@/components/contact/ContactForm';
@@ -79,6 +80,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: canonical,
       siteName: settings.branding.siteName,
+      images: ogImages(settings),
     },
     twitter: { card: 'summary', title, description },
   };

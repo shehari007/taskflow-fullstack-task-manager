@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ogImages } from '@/lib/seo';
 import { markdownToPlainText } from '@/components/legal/Markdown';
 import { getPublicSettings } from '@/lib/server-api';
 import { FALLBACK_SETTINGS } from '@/lib/settings-defaults';
@@ -72,6 +73,9 @@ export async function legalMetadata(key: LegalDocumentKey): Promise<Metadata> {
   return {
     title: doc.title,
     description,
+    // A policy that has not been written yet renders an empty state. Indexing
+    // it would put a near-blank page in search results under the site's name.
+    ...(doc.body.trim() ? {} : { robots: { index: false, follow: true } }),
     alternates: { canonical },
     openGraph: {
       type: 'article',
@@ -79,6 +83,7 @@ export async function legalMetadata(key: LegalDocumentKey): Promise<Metadata> {
       description,
       url: canonical,
       siteName: settings.branding.siteName,
+      images: ogImages(settings),
     },
     twitter: { card: 'summary', title: doc.title, description },
   };

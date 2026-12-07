@@ -220,15 +220,14 @@ export const SIDEBAR_CSS = `
 .tf-nav__head {
   flex: none;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  padding: 1.25rem 1rem 1.1rem;
-  text-align: center;
+  gap: 0.65rem;
+  min-height: 56px;
+  padding: 0.5rem 1rem;
   border-bottom: 1px solid var(--tf-border);
 }
-.tf-nav__head .tf-brand { flex-direction: column; gap: 0; }
-.tf-nav__head .tf-brand__mark { width: 40px; height: 40px; border-radius: 12px; }
+.tf-nav__head .tf-brand { gap: 0; }
+.tf-nav__head .tf-brand__mark { width: 28px; height: 28px; }
 .tf-nav__brand-text {
   display: flex;
   flex-direction: column;
@@ -236,15 +235,18 @@ export const SIDEBAR_CSS = `
   min-width: 0;
 }
 .tf-nav__title {
+  font-family: var(--tf-font-display);
   font-size: 1.05rem;
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   color: var(--tf-text);
   overflow-wrap: anywhere;
 }
 .tf-nav__subtitle {
-  font-size: 0.75rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.6563rem;
+  letter-spacing: 0.02em;
   line-height: 1.35;
   color: var(--tf-text-muted);
   overflow-wrap: anywhere;
@@ -262,11 +264,12 @@ export const SIDEBAR_CSS = `
 }
 .tf-nav__group { position: relative; }
 .tf-nav__group-label {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.35rem;
   padding-inline: 0.7rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  font-family: var(--tf-font-mono);
+  font-size: 0.6563rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--tf-text-subtle);
 }
@@ -284,10 +287,10 @@ export const SIDEBAR_CSS = `
   display: flex;
   align-items: center;
   gap: 0.7rem;
-  min-height: 40px;
-  padding: 0.4rem 0.7rem 0.4rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
+  min-height: 36px;
+  padding: 0.35rem 0.7rem 0.35rem 0.85rem;
+  border-radius: var(--tf-radius);
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--tf-text-muted);
@@ -300,10 +303,12 @@ a.tf-nav__item:hover {
 }
 .tf-nav__item--active,
 a.tf-nav__item--active:hover {
-  background: var(--tf-nav-accent-bg);
-  color: var(--tf-nav-accent);
+  background: var(--tf-surface);
+  box-shadow: inset 0 0 0 1px var(--tf-border);
+  color: var(--tf-text);
   font-weight: 600;
 }
+.tf-nav__item--active .tf-nav__icon { color: var(--tf-nav-accent); }
 /* The bar, not the tint, is what marks the current page: a background alone is
    colour carrying meaning, which is lost to anyone who cannot distinguish it. */
 .tf-nav__item--active::before {
@@ -373,7 +378,7 @@ a.tf-nav__item--active:hover {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: var(--tf-radius);
   font-size: 0.95rem;
   color: var(--tf-text-muted);
   transition: background-color 140ms ease, color 140ms ease;
@@ -583,7 +588,7 @@ export function Sidebar({
         {
           '--tf-nav-accent': token.colorPrimary,
           '--tf-nav-accent-bg': token.colorPrimaryBg,
-          '--tf-nav-hover-bg': token.colorFillTertiary,
+          '--tf-nav-hover-bg': 'var(--tf-surface-sunken)',
         } as React.CSSProperties
       }
     >

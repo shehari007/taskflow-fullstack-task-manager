@@ -94,7 +94,8 @@ const CSS = `
   align-items: center;
   gap: 0.4rem;
   margin: 1.1rem 0 0;
-  font-size: 0.8125rem;
+  font-family: var(--tf-font-mono);
+  font-size: 0.75rem;
   color: var(--tf-text-subtle);
   font-variant-numeric: tabular-nums;
 }
@@ -113,7 +114,7 @@ const CSS = `
   width: 36px;
   height: 36px;
   border: 1px solid var(--tf-border);
-  border-radius: 10px;
+  border-radius: var(--tf-radius);
   color: var(--tf-text-muted);
   font-size: 1rem;
   text-decoration: none;
@@ -125,9 +126,10 @@ const CSS = `
 .tf-pf__col { min-width: 0; }
 .tf-pf__heading {
   margin: 0 0 0.6rem;
+  font-family: var(--tf-font-mono);
   font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--tf-text-subtle);
 }
@@ -393,9 +395,7 @@ export function PublicFooter({ settings }: { settings: PublicSettings }) {
                         rel="noopener noreferrer"
                         aria-label={`${branding.siteName} on ${entry.platform}`}
                       >
-                        <span aria-hidden="true">
-                          {SOCIAL_ICONS[key] ?? <LinkOutlined />}
-                        </span>
+                        <span aria-hidden="true">{SOCIAL_ICONS[key] ?? <LinkOutlined />}</span>
                       </a>
                     </li>
                   );

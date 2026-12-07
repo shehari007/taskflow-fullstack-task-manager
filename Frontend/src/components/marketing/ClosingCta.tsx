@@ -17,17 +17,19 @@ interface ClosingCtaProps {
 export function ClosingCta({ siteName, primary, source }: ClosingCtaProps) {
   return (
     <section className="tf-lp__section" aria-labelledby="closing-heading">
-      <div className="tf-container">
-        <div className="tf-lp__closing">
-          <h2 id="closing-heading" className="tf-lp__h2">
-            Start with a single task
+      <div className="tf-container tf-lp__closing">
+        <div>
+          <h2 id="closing-heading" className="tf-lp__closing-title">
+            Start with a single task.
+            <span>Then the next one.</span>
           </h2>
           <p className="tf-lp__lede">
             {siteName} is free, open source and yours to host. There is no trial to start and
-            nothing to cancel. The only thing you are committing to is writing down the first
-            thing you have to do.
+            nothing to cancel.
           </p>
+        </div>
 
+        <div>
           <div className="tf-lp__actions">
             <Link className="tf-lp__cta tf-lp__cta--primary" href={primary.href}>
               {primary.label}
@@ -57,8 +59,8 @@ export function ClosingCta({ siteName, primary, source }: ClosingCtaProps) {
           </div>
 
           <p className="tf-lp__closing-note">
-            Questions about any of this? <Link href="/contact">Send a message</Link> and it goes
-            into the support queue.
+            Questions first? <Link href="/contact">Send a message</Link> and it goes straight into
+            the support queue.
           </p>
         </div>
       </div>

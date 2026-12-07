@@ -24,7 +24,22 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         allow: '/',
         // Authenticated areas and the API return redirects or 401s to crawlers;
         // excluding them keeps crawl budget on pages that actually render.
-        disallow: ['/api/', '/admin/', '/dashboard/', '/tasks/', '/profile/', '/settings/'],
+        // Paths without a trailing slash so the bare route (`/tasks`) is covered
+        // as well as everything beneath it. `/og` stays crawlable: it is the
+        // social preview image, and link unfurlers fetch it like a crawler.
+        // /login and /register are left crawlable on purpose: they carry a
+        // noindex tag, and a crawler can only obey a tag on a page it may read.
+        disallow: [
+          '/api/',
+          '/admin',
+          '/dashboard',
+          '/tasks',
+          '/analytics',
+          '/support',
+          '/docs',
+          '/profile',
+          '/settings',
+        ],
       },
     ],
     ...(base ? { sitemap: `${base}/sitemap.xml`, host: base } : {}),

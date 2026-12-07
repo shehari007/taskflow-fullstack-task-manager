@@ -6,11 +6,13 @@ import { PublicFooter } from '@/components/layout/PublicFooter';
 import { ClosingCta } from '@/components/marketing/ClosingCta';
 import { FeatureSections } from '@/components/marketing/FeatureSections';
 import { Hero, type HeroAction } from '@/components/marketing/Hero';
+import { FAQ, Faq } from '@/components/marketing/Faq';
 import { HowItWorks } from '@/components/marketing/HowItWorks';
 import { SpecsStrip } from '@/components/marketing/SpecsStrip';
 import { LANDING_CSS } from '@/components/marketing/landing-styles';
 import { getCurrentUser, getPublicSettings } from '@/lib/server-api';
 import { FALLBACK_SETTINGS } from '@/lib/settings-defaults';
+import { ogImages } from '@/lib/seo';
 
 /* -------------------------------------------------------------------------- */
 /* Metadata                                                                   */
@@ -33,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       title: seo.defaultTitle,
       description: seo.defaultDescription,
+      images: ogImages(settings),
       ...(base ? { url: `${base}/` } : {}),
     },
     // A relative canonical needs the metadataBase the root layout only sets
@@ -57,6 +60,19 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 function isExternal(href: string): boolean {
   return /^(https?:)?\/\/|^mailto:|^tel:/i.test(href);
+}
+
+/**
+ * Serialise structured data for a `<script>` element. Same escaping as the root
+ * layout's helper, for the same reason: `</script>` inside a value would end
+ * the element early. Copied rather than imported because layouts cannot export
+ * arbitrary values in the App Router.
+ */
+function toJsonLd(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
 }
 
 /**
@@ -114,16 +130,74 @@ export default async function LandingPage() {
 
   // Real data in the pill rather than a slogan, but only the version the
   // operator has chosen to publish.
+  // Administrators type the version both ways; prefixing unconditionally
+  // would print "vv3.0.0". Same rule as the footer and the sidebar.
+  const version = about.version.trim();
+  const versionLabel = /^v/i.test(version) ? version : `v${version}`;
   const eyebrow =
-    about.showVersion && about.version
-      ? `Version ${about.version}${about.releaseChannel ? ` · ${about.releaseChannel}` : ''}`
+    about.showVersion && version
+      ? `${versionLabel}${about.releaseChannel ? ` ${about.releaseChannel}` : ''} · open source`
       : 'Open-source task management';
 
   const brandVars = {
     '--tf-brand': branding.primaryColor,
     '--tf-brand-accent': branding.accentColor,
-    '--tf-lp-radius': `${Math.max(branding.borderRadius, 8)}px`,
+    '--tf-lp-radius': `${Math.max(branding.borderRadius, 4)}px`,
   } as React.CSSProperties;
+
+  const base = (settings.seo.canonicalBaseUrl || process.env.NEXT_PUBLIC_SITE_URL || '').replace(
+    /\/$/,
+    '',
+  );
+
+  /*
+   * Structured data for the two rich results this page can earn: the
+   * application itself (name, category, price, licence, source) and the FAQ.
+   * The FAQ entries are the same array the page renders, so the markup can
+   * never claim an answer the visitor cannot see.
+   */
+  const applicationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: branding.siteName,
+    description: settings.seo.defaultDescription,
+    applicationCategory: 'BusinessApplication',
+    applicationSubCategory: 'Task management',
+    operatingSystem: 'Web',
+    ...(base ? { url: `${base}/` } : {}),
+    ...(version ? { softwareVersion: version.replace(/^v/i, '') } : {}),
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    license: 'https://opensource.org/licenses/MIT',
+    ...(repositoryUrl && !repositoryUrl.startsWith('/') ? { codeRepository: repositoryUrl } : {}),
+    ...(about.authorName
+      ? {
+          author: {
+            '@type': 'Person',
+            name: about.authorName,
+            ...(about.authorUrl ? { url: about.authorUrl } : {}),
+          },
+        }
+      : {}),
+    featureList: [
+      'Task list and Kanban board',
+      'Priorities, due dates and tags',
+      'File attachments stored in PostgreSQL',
+      'PDF, CSV, XLSX, JSON, Markdown and ICS export',
+      'TOTP two-factor authentication',
+      'Read-only personal API tokens',
+      'Admin console for branding, SEO and policies',
+    ],
+  };
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
 
   return (
     <div className="tf-lp" style={brandVars}>
@@ -148,18 +222,27 @@ export default async function LandingPage() {
 
         <SpecsStrip />
 
+        <Faq />
+
         <ClosingCta
           siteName={branding.siteName}
           primary={primary}
           source={
-            repositoryUrl
-              ? { href: repositoryUrl, external: isExternal(repositoryUrl) }
-              : undefined
+            repositoryUrl ? { href: repositoryUrl, external: isExternal(repositoryUrl) } : undefined
           }
         />
       </main>
 
       <PublicFooter settings={settings} />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(applicationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLd(faqJsonLd) }}
+      />
     </div>
   );
 }

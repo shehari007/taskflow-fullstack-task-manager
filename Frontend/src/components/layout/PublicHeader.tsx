@@ -176,9 +176,7 @@ function isLandingAnchor(href: string): boolean {
  */
 const CSS = `
 .tf-shell__header.tf-ph {
-  background: color-mix(in srgb, var(--tf-surface) 82%, transparent);
-  backdrop-filter: saturate(180%) blur(12px);
-  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  background: var(--tf-bg);
   /* A rule across a page that has not been scrolled reads as a seam in the
      design rather than as an edge; it only means something once there is
      content passing underneath. */
@@ -186,9 +184,6 @@ const CSS = `
   transition: border-color 180ms ease;
 }
 .tf-shell__header.tf-ph--scrolled { border-bottom-color: var(--tf-border); }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tf-shell__header.tf-ph { background: var(--tf-surface); }
-}
 
 .tf-ph__inner {
   display: flex;
@@ -196,7 +191,7 @@ const CSS = `
   gap: 0.5rem;
   width: 100%;
   max-width: 1200px;
-  min-height: 68px;
+  min-height: 64px;
   margin-inline: auto;
 }
 
@@ -223,7 +218,7 @@ const CSS = `
   gap: 0.35rem;
   padding: 0.45rem 0.7rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--tf-radius);
   background: none;
   color: var(--tf-text-muted);
   font: inherit;
@@ -241,7 +236,7 @@ const CSS = `
 .tf-ph__link:focus-visible,
 .tf-ph__trigger[aria-expanded='true'] {
   color: var(--tf-text);
-  background: var(--tf-border-subtle);
+  background: var(--tf-surface-sunken);
 }
 .tf-ph__chevron { font-size: 0.625rem; transition: transform 160ms ease; }
 .tf-ph__trigger[aria-expanded='true'] .tf-ph__chevron { transform: rotate(180deg); }
@@ -264,7 +259,7 @@ const CSS = `
   width: min(360px, calc(100vw - 2rem));
   padding: 0.35rem;
   border: 1px solid var(--tf-border);
-  border-radius: 14px;
+  border-radius: var(--tf-radius-lg);
   background: var(--tf-surface-raised);
   box-shadow: var(--tf-shadow-lg);
 }
@@ -274,13 +269,13 @@ const CSS = `
   align-items: flex-start;
   gap: 0.7rem;
   padding: 0.55rem 0.6rem;
-  border-radius: 10px;
+  border-radius: var(--tf-radius);
   color: var(--tf-text);
   text-decoration: none;
   transition: background-color 140ms ease;
 }
 .tf-ph__row:hover,
-.tf-ph__row:focus-visible { background: var(--tf-border-subtle); color: var(--tf-text); }
+.tf-ph__row:focus-visible { background: var(--tf-surface-sunken); color: var(--tf-text); }
 .tf-ph__row-icon {
   display: inline-flex;
   align-items: center;
@@ -288,9 +283,9 @@ const CSS = `
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: var(--tf-border-subtle);
-  background: color-mix(in srgb, var(--ant-color-primary, #4f46e5) 12%, transparent);
+  border-radius: var(--tf-radius);
+  background: var(--tf-surface-sunken);
+  color: var(--tf-text);
   font-size: 1rem;
 }
 .tf-ph__row-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
@@ -301,14 +296,14 @@ const CSS = `
 .tf-ph__drawer-links { display: flex; flex-direction: column; margin-bottom: 0.25rem; }
 .tf-ph__drawer-links a {
   padding: 0.7rem 0.6rem;
-  border-radius: 8px;
+  border-radius: var(--tf-radius);
   color: var(--tf-text);
   font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: none;
 }
 .tf-ph__drawer-links a:hover,
-.tf-ph__drawer-links a:focus-visible { background: var(--tf-border-subtle); }
+.tf-ph__drawer-links a:focus-visible { background: var(--tf-surface-sunken); }
 .tf-ph__drawer-cta {
   display: flex;
   flex-direction: column;
@@ -523,12 +518,7 @@ function DesktopMenu({ group }: { group: MenuGroup }) {
           onKeyDown={onPanelKeyDown}
         >
           {group.entries.map((entry) => (
-            <MenuRow
-              key={entry.href}
-              entry={entry}
-              asMenuItem
-              onNavigate={() => close(false)}
-            />
+            <MenuRow key={entry.href} entry={entry} asMenuItem onNavigate={() => close(false)} />
           ))}
         </div>
       )}
@@ -594,9 +584,7 @@ export function PublicHeader({ settings }: { settings: PublicSettings }) {
   /* The repository lives in two settings sections and administrators fill in
      whichever screen they happen to open, so the menu accepts either. */
   const repositoryUrl = useMemo(() => {
-    const social = footer.social.find(
-      (entry) => entry.platform.trim().toLowerCase() === 'github',
-    );
+    const social = footer.social.find((entry) => entry.platform.trim().toLowerCase() === 'github');
     return (social?.href ?? '').trim() || about.repositoryUrl.trim();
   }, [footer.social, about.repositoryUrl]);
 
@@ -674,12 +662,7 @@ export function PublicHeader({ settings }: { settings: PublicSettings }) {
       </Button>
     ) : (
       <>
-        <Button
-          type={block ? 'default' : 'text'}
-          href="/login"
-          block={block}
-          onClick={closeMenu}
-        >
+        <Button type={block ? 'default' : 'text'} href="/login" block={block} onClick={closeMenu}>
           Sign in
         </Button>
         {features.registrationEnabled ? (
@@ -746,7 +729,7 @@ export function PublicHeader({ settings }: { settings: PublicSettings }) {
         placement="right"
         // Leaves a strip of mask to tap on a 360px screen, which is the only
         // way out for someone who never found the close button.
-        width="min(88vw, 340px)"
+        size="min(88vw, 340px)"
         title={<Logo branding={branding} href={null} />}
         // A column so the menu can fill the panel and hold the calls to action
         // against the bottom edge; the body is the only element with a height.
@@ -777,12 +760,7 @@ export function PublicHeader({ settings }: { settings: PublicSettings }) {
               key: group.id,
               label: <span style={{ fontWeight: 600 }}>{group.label}</span>,
               children: group.entries.map((entry) => (
-                <MenuRow
-                  key={entry.href}
-                  entry={entry}
-                  asMenuItem={false}
-                  onNavigate={closeMenu}
-                />
+                <MenuRow key={entry.href} entry={entry} asMenuItem={false} onNavigate={closeMenu} />
               )),
             }))}
           />

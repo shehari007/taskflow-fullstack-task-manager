@@ -47,27 +47,33 @@ const SPECS: Array<{ value: string; label: string; note: string }> = [
 
 export function SpecsStrip() {
   return (
-    <section className="tf-lp__section" aria-labelledby="specs-heading">
+    <section id="specifics" className="tf-lp__section" aria-labelledby="specs-heading">
       <div className="tf-container">
         <div className="tf-lp__head">
-          <p className="tf-lp__kicker">The specifics</p>
-          <h2 id="specs-heading" className="tf-lp__h2">
-            Numbers you can go and check
-          </h2>
-          <p className="tf-lp__lede">
-            Defaults taken from the source, not figures written for a landing page. Each one is
-            either a constant in the code or a value you can change yourself.
+          <p className="tf-lp__index">
+            <b>03</b>
+            The specifics
           </p>
+          <div className="tf-lp__head-body">
+            <h2 id="specs-heading" className="tf-lp__h2">
+              Numbers you can go and check
+            </h2>
+            <p className="tf-lp__lede">
+              Defaults taken from the source, not figures written for a landing page. Each one is
+              either a constant in the code or a value you can change yourself.
+            </p>
+          </div>
         </div>
 
-        {/* See `HowItWorks`: `list-style: none` costs a list its semantics in
-            WebKit, and `role="list"` buys them back. */}
-        <ul className="tf-lp__specs" role="list">
+        {/* A ledger rather than a grid of tiles: value, name and note read
+            across one row, the way a specification sheet does. `role="list"`
+            buys back the semantics `list-style: none` costs in WebKit. */}
+        <ul className="tf-lp__ledger" role="list">
           {SPECS.map((spec) => (
-            <li key={spec.label} className="tf-lp__spec">
-              <p className="tf-lp__spec-value">{spec.value}</p>
-              <p className="tf-lp__spec-label">{spec.label}</p>
-              <p className="tf-lp__spec-note">{spec.note}</p>
+            <li key={spec.label} className="tf-lp__entry">
+              <p className="tf-lp__entry-value">{spec.value}</p>
+              <p className="tf-lp__entry-label">{spec.label}</p>
+              <p className="tf-lp__entry-note">{spec.note}</p>
             </li>
           ))}
         </ul>

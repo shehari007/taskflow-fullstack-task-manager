@@ -13,16 +13,20 @@ import { CheckCircleOutlined } from '@/components/icons';
  * controls and there are no links.
  */
 
-function Chrome({ label, children }: { label: string; children: React.ReactNode }) {
+function Chrome({
+  label,
+  meta,
+  children,
+}: {
+  label: string;
+  meta?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="tf-lp__mock" aria-hidden="true">
       <div className="tf-lp__mock-bar">
-        <span className="tf-lp__mock-dots">
-          <span />
-          <span />
-          <span />
-        </span>
-        {label}
+        <span>{label}</span>
+        {meta ? <i>{meta}</i> : null}
       </div>
       <div className="tf-lp__mock-body">{children}</div>
     </div>
@@ -33,35 +37,67 @@ function Chrome({ label, children }: { label: string; children: React.ReactNode 
 /* Tasks                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** The filter row and the URL it produces: the point the copy is making. */
+const BOARD: Array<{
+  title: string;
+  cards: Array<{ title: string; note: string; lifted?: boolean; done?: boolean }>;
+}> = [
+  {
+    title: 'To do',
+    cards: [
+      { title: 'Rotate the API keys', note: 'Urgent · overdue' },
+      { title: 'Write release notes', note: 'Medium · 21 Sep' },
+    ],
+  },
+  {
+    title: 'In progress',
+    cards: [
+      { title: 'Draft the Q3 roadmap', note: 'High · 18 Sep', lifted: true },
+      { title: 'Audit cookie copy', note: 'Low · 25 Sep' },
+    ],
+  },
+  {
+    title: 'Done',
+    cards: [{ title: 'Send sprint report', note: 'Medium', done: true }],
+  },
+];
+
+/** The board, with one card mid-drag, and the URL the current filter produces. */
 export function TasksVisual() {
   return (
-    <Chrome label="Filters">
+    <Chrome label="Board" meta="5 tasks">
       <div className="tf-lp__chips">
-        <span className="tf-lp__chip tf-lp__chip--on">Status: To do</span>
-        <span className="tf-lp__chip tf-lp__chip--on">Overdue only</span>
-        <span className="tf-lp__chip tf-lp__chip--on">Due soonest</span>
+        <span className="tf-lp__chip tf-lp__chip--on">Tag: planning</span>
+        <span className="tf-lp__chip tf-lp__chip--on">Due this month</span>
         <span className="tf-lp__chip">Priority</span>
-        <span className="tf-lp__chip">Tags</span>
       </div>
 
-      <code className="tf-lp__url">/tasks?status=todo&amp;overdue=true&amp;sort=due&amp;order=asc</code>
-
-      <div className="tf-lp__row">
-        <div className="tf-lp__row-main">
-          <p className="tf-lp__row-title">Overdue</p>
-          <p className="tf-lp__row-note">Counted for you, not hidden behind a filter</p>
-        </div>
-        <span className="tf-lp__pill">3</span>
+      <div className="tf-lp__board">
+        {BOARD.map((column) => (
+          <div key={column.title} className="tf-lp__col">
+            <div className="tf-lp__col-head">
+              <span>{column.title}</span>
+              <span>{column.cards.length}</span>
+            </div>
+            {column.cards.map((card) => (
+              <div
+                key={card.title}
+                className={[
+                  'tf-lp__card',
+                  card.lifted ? 'tf-lp__card--lifted' : '',
+                  card.done ? 'tf-lp__card--done' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+              >
+                {card.title}
+                <small>{card.note}</small>
+              </div>
+            ))}
+          </div>
+        ))}
       </div>
 
-      <div className="tf-lp__row">
-        <div className="tf-lp__row-main">
-          <p className="tf-lp__row-title">Due today</p>
-          <p className="tf-lp__row-note">Alongside completion rate and current streak</p>
-        </div>
-        <span className="tf-lp__pill">5</span>
-      </div>
+      <code className="tf-lp__url">/tasks?view=board&amp;tags=planning&amp;dueTo=2026-09-30</code>
     </Chrome>
   );
 }
@@ -89,7 +125,7 @@ const FILES: Array<{ ext: string; name: string; note: string; pill?: string }> =
 
 export function AttachmentsVisual() {
   return (
-    <Chrome label="Attachments · stored in PostgreSQL">
+    <Chrome label="Attachments" meta="stored in PostgreSQL">
       {FILES.map((file) => (
         <div key={file.name} className="tf-lp__row">
           <span className="tf-lp__ext">{file.ext}</span>
@@ -128,7 +164,7 @@ const FORMATS: Array<{ name: string; use: string }> = [
 
 export function ExportsVisual() {
   return (
-    <Chrome label="Export this view">
+    <Chrome label="Export" meta="this view">
       <div className="tf-lp__formats">
         {FORMATS.map((format) => (
           <div key={format.name} className="tf-lp__format">
@@ -191,7 +227,7 @@ const FLAGS: Array<{ label: string; on: boolean }> = [
 
 export function AdminVisual() {
   return (
-    <Chrome label="Control panel · Features">
+    <Chrome label="Control panel" meta="Features">
       {FLAGS.map((flag) => (
         <div key={flag.label} className="tf-lp__row">
           <div className="tf-lp__row-main">

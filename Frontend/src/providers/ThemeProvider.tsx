@@ -45,6 +45,77 @@ export const themeInitScript = `
 })();
 `;
 
+/** Neutrals for each scheme. Kept in step with the custom properties in `globals.css`. */
+const LIGHT_NEUTRALS = {
+  bg: '#f6f5f1',
+  surface: '#ffffff',
+  raised: '#ffffff',
+  sunken: '#efede7',
+  border: '#e3e0d8',
+  borderSubtle: '#ecebe5',
+  text: '#1b1a17',
+  muted: '#64615a',
+  subtle: '#75726a',
+  shadow: '0 24px 48px -28px rgba(27, 26, 23, 0.28), 0 2px 6px -2px rgba(27, 26, 23, 0.06)',
+};
+
+const DARK_NEUTRALS = {
+  bg: '#121210',
+  surface: '#1a1a17',
+  raised: '#22221e',
+  sunken: '#0e0e0c',
+  border: '#2e2d29',
+  borderSubtle: '#252420',
+  text: '#edebe5',
+  muted: '#a3a097',
+  subtle: '#8a867c',
+  shadow: '0 24px 48px -28px rgba(0, 0, 0, 0.7), 0 2px 6px -2px rgba(0, 0, 0, 0.4)',
+};
+
+function channelLuminance(value: number): number {
+  const c = value / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex: string): number {
+  const r = Number.parseInt(hex.slice(1, 3), 16);
+  const g = Number.parseInt(hex.slice(3, 5), 16);
+  const b = Number.parseInt(hex.slice(5, 7), 16);
+  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+}
+
+function mixWithWhite(hex: string, amount: number): string {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16);
+    return Math.round(value + (255 - value) * amount)
+      .toString(16)
+      .padStart(2, '0');
+  };
+  return `#${channel(1)}${channel(3)}${channel(5)}`;
+}
+
+/**
+ * Lighten a brand colour until it reads against the dark background.
+ *
+ * The branding colours are a single value an administrator picks, usually
+ * against the light theme. A deep ink blue that looks right on paper is close
+ * to invisible on near-black, which turns focus rings, links and the selected
+ * navigation item into guesswork. This mixes in white, a little at a time,
+ * until the colour clears 3:1 against the dark page (the WCAG minimum for
+ * interface components), and stops there so the hue survives.
+ */
+function liftForDark(hex: string): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const background = luminance(DARK_NEUTRALS.bg);
+  let colour = hex;
+  for (let step = 0; step < 10; step += 1) {
+    const ratio = (luminance(colour) + 0.05) / (background + 0.05);
+    if (ratio >= 3.6) return colour;
+    colour = mixWithWhite(hex, (step + 1) * 0.06);
+  }
+  return colour;
+}
+
 function systemPrefersDark(): boolean {
   if (typeof window === 'undefined') return false;
   return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -93,34 +164,70 @@ export function ThemeProvider({
   /**
    * Ant Design tokens, seeded from the CMS branding section so an administrator
    * can restyle the whole app without touching code.
+   *
+   * The neutrals mirror the CSS custom properties in `globals.css`; the two
+   * have to agree or an Ant Design surface sits visibly apart from the page
+   * around it.
    */
-  const antdTheme = useMemo(
-    () => ({
-      algorithm: resolved === 'dark' ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm,
+  const antdTheme = useMemo(() => {
+    const dark = resolved === 'dark';
+    const n = dark ? DARK_NEUTRALS : LIGHT_NEUTRALS;
+    const primary = dark ? liftForDark(branding.primaryColor) : branding.primaryColor;
+    const accent = dark ? liftForDark(branding.accentColor) : branding.accentColor;
+    const radius = branding.borderRadius;
+
+    return {
+      algorithm: dark ? antTheme.darkAlgorithm : antTheme.defaultAlgorithm,
       token: {
-        colorPrimary: branding.primaryColor,
-        colorSuccess: branding.accentColor,
-        colorInfo: branding.primaryColor,
-        borderRadius: branding.borderRadius,
+        colorPrimary: primary,
+        colorSuccess: accent,
+        colorInfo: primary,
+        colorLink: primary,
+        borderRadius: radius,
+        borderRadiusLG: radius + 4,
+        borderRadiusSM: Math.max(radius - 2, 2),
+        colorBgLayout: n.bg,
+        colorBgContainer: n.surface,
+        colorBgElevated: n.raised,
+        colorBorder: n.border,
+        colorBorderSecondary: n.borderSubtle,
+        colorSplit: n.borderSubtle,
+        colorText: n.text,
+        colorTextSecondary: n.muted,
+        colorTextTertiary: n.subtle,
+        colorTextDescription: n.muted,
+        colorFillAlter: n.sunken,
         fontFamily:
           "var(--font-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        fontFamilyCode: 'var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace',
+        boxShadow: n.shadow,
+        boxShadowSecondary: n.shadow,
+        controlOutline: 'transparent',
+        motionDurationMid: '0.16s',
       },
       components: {
-        Layout: {
-          bodyBg: resolved === 'dark' ? '#0f1117' : '#f6f7f9',
-          headerBg: resolved === 'dark' ? '#161923' : '#ffffff',
-          siderBg: resolved === 'dark' ? '#161923' : '#ffffff',
+        Layout: { bodyBg: n.bg, headerBg: n.bg, siderBg: n.bg },
+        Card: { borderRadiusLG: radius + 4, headerFontSize: 15 },
+        Modal: { borderRadiusLG: radius + 6 },
+        Button: {
+          controlHeight: 36,
+          fontWeight: 550,
+          primaryShadow: 'none',
+          defaultShadow: 'none',
+          dangerShadow: 'none',
         },
-        Card: { borderRadiusLG: branding.borderRadius + 4 },
-        Modal: { borderRadiusLG: branding.borderRadius + 4 },
-        Button: { controlHeight: 38, fontWeight: 500 },
-        Input: { controlHeight: 40 },
-        Select: { controlHeight: 40 },
-        Table: { headerBg: resolved === 'dark' ? '#1c2030' : '#fafafa' },
+        Input: { controlHeight: 38, activeShadow: 'none' },
+        InputNumber: { controlHeight: 38, activeShadow: 'none' },
+        Select: { controlHeight: 38 },
+        DatePicker: { controlHeight: 38, activeShadow: 'none' },
+        Table: { headerBg: n.sunken, headerColor: n.muted, rowHoverBg: n.sunken },
+        Tag: { defaultBg: n.sunken, defaultColor: n.muted },
+        Segmented: { trackBg: n.sunken },
+        Menu: { itemBg: 'transparent', subMenuItemBg: 'transparent' },
+        Tooltip: { colorBgSpotlight: dark ? '#2b2a26' : '#1b1a17' },
       },
-    }),
-    [resolved, branding.primaryColor, branding.accentColor, branding.borderRadius],
-  );
+    };
+  }, [resolved, branding.primaryColor, branding.accentColor, branding.borderRadius]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({ mode, resolved, setMode }),

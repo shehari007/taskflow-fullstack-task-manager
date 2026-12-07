@@ -3,12 +3,23 @@ import { getPublicSettings } from '@/lib/server-api';
 import { FALLBACK_SETTINGS } from '@/lib/settings-defaults';
 
 /**
- * Sitemap for the publicly reachable pages.
+ * Sitemap for the publicly reachable, indexable pages.
  *
- * Only marketing and legal pages are listed. Dashboard, task and admin routes
- * are behind authentication, so listing them would advertise URLs that every
- * crawler receives a redirect from, which is noise in Search Console for no
- * benefit.
+ * A URL belongs here only if a crawler that follows it gets a 200 and is
+ * allowed to index what it finds. That rules out:
+ *
+ * - the dashboard, task and admin routes, which redirect anonymous visitors;
+ * - /login and /register, which render but are `noindex` (see the auth
+ *   layout), and listing a noindex page is reported in Search Console as
+ *   "Submitted URL marked noindex";
+ * - the home page when the landing page is switched off, because it then
+ *   redirects to /login;
+ * - a policy whose text has not been written yet, which renders an empty state
+ *   and is marked noindex for the same reason.
+ *
+ * `lastModified` is only sent where there is a real date behind it. A sitemap
+ * that stamps every URL with the time of the request teaches search engines to
+ * ignore the field altogether.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const settings = (await getPublicSettings()) ?? FALLBACK_SETTINGS;
@@ -19,25 +30,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Without a configured base URL a sitemap of relative paths is invalid, so
   // emit nothing rather than something a crawler will reject.
-  if (!base) return [];
+  if (!base || !settings.seo.indexingEnabled) return [];
 
-  const now = new Date();
+  const entries: MetadataRoute.Sitemap = [];
 
-  return [
-    { url: `${base}/`, lastModified: now, changeFrequency: 'monthly', priority: 1 },
-    { url: `${base}/login`, lastModified: now, changeFrequency: 'yearly', priority: 0.5 },
-    ...(settings.features.registrationEnabled
-      ? [
-          {
-            url: `${base}/register`,
-            lastModified: now,
-            changeFrequency: 'yearly' as const,
-            priority: 0.5,
-          },
-        ]
-      : []),
-    { url: `${base}/legal/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${base}/legal/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${base}/legal/cookies`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-  ];
+  if (settings.features.publicLandingEnabled) {
+    entries.push({ url: `${base}/`, changeFrequency: 'weekly', priority: 1 });
+  }
+
+  entries.push({ url: `${base}/contact`, changeFrequency: 'yearly', priority: 0.4 });
+
+  const policies = [
+    ['privacy', settings.legal.privacy],
+    ['terms', settings.legal.terms],
+    ['cookies', settings.legal.cookies],
+  ] as const;
+
+  for (const [slug, doc] of policies) {
+    if (!doc.body.trim()) continue;
+    const effective = doc.effectiveDate ? new Date(doc.effectiveDate) : null;
+    entries.push({
+      url: `${base}/legal/${slug}`,
+      ...(effective && !Number.isNaN(effective.getTime()) ? { lastModified: effective } : {}),
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    });
+  }
+
+  return entries;
 }

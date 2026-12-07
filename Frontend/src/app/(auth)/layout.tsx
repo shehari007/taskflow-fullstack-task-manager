@@ -51,7 +51,7 @@ const AUTH_STYLES = `
   border-radius: 6px;
 }
 
-.tf-auth__home:hover { color: var(--ant-color-primary, #4f46e5); }
+.tf-auth__home:hover { color: var(--ant-color-primary, #3150c4); }
 
 .tf-auth__arrow {
   color: var(--tf-text-muted);
@@ -60,15 +60,16 @@ const AUTH_STYLES = `
 }
 
 .tf-auth__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--tf-radius);
   flex: none;
   display: grid;
   place-items: center;
+  font-family: var(--tf-font-display);
   font-size: 0.9rem;
   font-weight: 700;
-  background: var(--ant-color-primary, #4f46e5);
+  background: var(--ant-color-primary, #3150c4);
   color: var(--ant-color-text-light-solid, #fff);
 }
 
@@ -86,9 +87,10 @@ const AUTH_STYLES = `
 }
 
 .tf-auth__title {
-  font-size: 1.55rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-family: var(--tf-font-display);
+  font-size: clamp(1.75rem, 4vw, 2.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
   font-weight: 700;
   margin: 0 0 0.35rem;
 }
@@ -104,7 +106,7 @@ const AUTH_STYLES = `
 .tf-auth__pending {
   min-height: 380px;
   border: 1px solid var(--tf-border);
-  border-radius: 14px;
+  border-radius: var(--tf-radius-lg);
   background: var(--tf-surface);
 }
 
@@ -119,15 +121,21 @@ const AUTH_STYLES = `
     gap: 2rem;
     overflow: hidden;
     padding: clamp(2rem, 4vw, 3.5rem);
-    background: var(--tf-surface);
-    border-right: 1px solid var(--tf-border);
+    background: var(--tf-ink);
+    color: var(--tf-ink-text);
+    border-right: 1px solid var(--tf-ink-border);
   }
 
   .tf-auth__brand::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--tf-hero-glow);
+    /* Ruled paper, inverted: the same texture as the landing page hero. */
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 39px,
+      rgb(255 255 255 / 0.045) 39px 40px
+    );
     pointer-events: none;
   }
 
@@ -138,66 +146,76 @@ const AUTH_STYLES = `
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-size: 1.1rem;
-  font-weight: 650;
-  color: var(--tf-text);
+  font-family: var(--tf-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--tf-ink-text);
   text-decoration: none;
 }
 
 .tf-auth__headline {
-  font-size: clamp(1.6rem, 2.4vw, 2.05rem);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  max-width: 15ch;
+  font-family: var(--tf-font-display);
+  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
   font-weight: 700;
-  margin: 2.5rem 0 0.75rem;
+  margin: 3.5rem 0 1rem;
+  text-wrap: balance;
 }
 
 .tf-auth__tagline {
   margin: 0;
   max-width: 38ch;
   line-height: 1.6;
-  color: var(--tf-text-muted);
+  color: var(--tf-ink-muted);
 }
 
 .tf-auth__points {
   list-style: none;
-  margin: 2rem 0 0;
+  margin: 2.5rem 0 0;
   padding: 0;
   display: grid;
-  gap: 0.9rem;
-  max-width: 42ch;
+  gap: 0;
+  max-width: 44ch;
+  counter-reset: tf-auth-point;
+  border-top: 1px solid var(--tf-ink-border);
 }
 
 .tf-auth__point {
   display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--tf-ink-border);
   font-size: 0.95rem;
   line-height: 1.55;
-  color: var(--tf-text-muted);
+  color: var(--tf-ink-text);
 }
 
 .tf-auth__tick {
   flex: none;
-  margin-top: 0.2rem;
-  width: 1.15rem;
-  height: 1.15rem;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 0.7rem;
-  color: var(--ant-color-primary, #4f46e5);
-  background: color-mix(in srgb, var(--ant-color-primary, #4f46e5) 16%, transparent);
+  font-family: var(--tf-font-mono);
+  font-size: 0.75rem;
+  color: var(--tf-ink-muted);
+}
+
+/* Numbered like the entries on the landing page, by a CSS counter so the
+   numerals are not read out as part of each point. */
+.tf-auth__tick::before {
+  counter-increment: tf-auth-point;
+  content: counter(tf-auth-point, decimal-leading-zero);
 }
 
 .tf-auth__fineprint {
   position: relative;
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--tf-text-subtle);
+  color: var(--tf-ink-muted);
 }
 
-.tf-auth__fineprint a { color: inherit; }
+.tf-auth__fineprint a { color: var(--tf-ink-text); text-underline-offset: 3px; }
 `;
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -253,9 +271,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
             <ul className="tf-auth__points">
               {points.map((point) => (
                 <li key={point} className="tf-auth__point">
-                  <span className="tf-auth__tick" aria-hidden="true">
-                    ✓
-                  </span>
+                  <span className="tf-auth__tick" aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
