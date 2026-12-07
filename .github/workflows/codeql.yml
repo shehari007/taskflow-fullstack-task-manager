@@ -1,15 +1,9 @@
 name: CodeQL
 
+# Manual only, for the same reason as ci.yml: the weekly schedule failed every
+# Monday because the account has no Actions minutes to run it with.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    # Mondays at 04:27 UTC. The weekly run matters because CodeQL's queries are
-    # updated between our commits. A rule added tomorrow should still be applied
-    # to code that has not changed since today.
-    - cron: '27 4 * * 1'
+  workflow_dispatch:
 
 concurrency:
   group: codeql-${{ github.workflow }}-${{ github.ref }}

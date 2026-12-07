@@ -1,10 +1,10 @@
 name: CI
 
+# Manual only. Actions minutes are not available on this account, so nothing
+# here runs on push or on a schedule; start it from the Actions tab when needed.
+# The same checks run locally with the commands listed in the README.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 # A newer commit on the same branch makes an in-flight run pointless.
 concurrency:
