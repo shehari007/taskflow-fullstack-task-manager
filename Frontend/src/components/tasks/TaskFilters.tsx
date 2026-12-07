@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Col, DatePicker, Drawer, Input, Row, Select, Switch } from 'antd';
+import type { InputRef } from 'antd';
 import { ClearOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons';
 import dayjs, { type Dayjs } from 'dayjs';
 import type { TodoPriority, TodoStatus } from '@/types/api';
@@ -15,6 +16,7 @@ import {
   sortValue,
   type TaskFilterState,
 } from './task-utils';
+import { FOCUS_SEARCH_EVENT } from '@/lib/app-events';
 
 const { RangePicker } = DatePicker;
 
@@ -42,6 +44,15 @@ export function TaskFilters({
   const ids = useId();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchDraft, setSearchDraft] = useState(filters.q);
+  const searchRef = useRef<InputRef>(null);
+
+  // The "/" shortcut. The search box stays outside the filter drawer at every
+  // width, so it can always take focus directly.
+  useEffect(() => {
+    const onFocusSearch = () => searchRef.current?.focus({ cursor: 'all' });
+    window.addEventListener(FOCUS_SEARCH_EVENT, onFocusSearch);
+    return () => window.removeEventListener(FOCUS_SEARCH_EVENT, onFocusSearch);
+  }, []);
 
   // Re-sync when the URL changes underneath us: "Clear filters" and the back
   // button both have to empty the box.
@@ -67,6 +78,7 @@ export function TaskFilters({
   const search = (
     <Field label="Search" htmlFor={searchId}>
       <Input
+        ref={searchRef}
         id={searchId}
         allowClear
         prefix={<SearchOutlined aria-hidden="true" />}
@@ -225,7 +237,7 @@ export function TaskFilters({
         <Drawer
           title="Filters and sorting"
           placement="bottom"
-          height="auto"
+          size="auto"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
           // Applied live, so the drawer only needs a way out.

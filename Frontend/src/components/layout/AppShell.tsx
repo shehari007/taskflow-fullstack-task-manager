@@ -7,6 +7,7 @@ import { Avatar, Button, Drawer, Dropdown, Layout, Typography, theme } from 'ant
 import type { MenuProps } from 'antd';
 import {
   ApiOutlined,
+  KeyOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuOutlined,
@@ -16,7 +17,9 @@ import {
 } from '@ant-design/icons';
 import { Logo } from '@/components/brand/Logo';
 import { Sidebar, SIDEBAR_CSS } from '@/components/layout/Sidebar';
+import { KeyboardShortcuts } from '@/components/layout/KeyboardShortcuts';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { OPEN_SHORTCUTS_EVENT } from '@/lib/app-events';
 import { useAuth } from '@/providers/AuthProvider';
 import { FALLBACK_SETTINGS } from '@/lib/settings-defaults';
 import type { BrandingSettings, User } from '@/types/api';
@@ -72,7 +75,7 @@ const SHELL_CSS = `
 }
 
 .tf-shell .tf-shell__header {
-  height: 60px;
+  height: 56px;
   line-height: normal;
   padding-inline: clamp(0.75rem, 3vw, 1.5rem);
 }
@@ -162,6 +165,15 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  /*
+   * The mobile drawer is only rendered once mounted. With `forceRender` it
+   * portals its panel into the page during hydration, where the server had
+   * rendered nothing, and React then discards and rebuilds the whole shell on
+   * every signed-in page load. Nobody can open it before hydration anyway.
+   */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   // localStorage is not available during the server render, so the stored value
   // is applied after mount rather than as the initial state.
   useEffect(() => {
@@ -202,14 +214,33 @@ export function AppShell({
     { type: 'divider' },
     { key: '/profile', icon: <UserOutlined />, label: 'Profile' },
     { key: '/settings/tokens', icon: <ApiOutlined />, label: 'API tokens' },
-    { key: '/settings/security', icon: <SafetyCertificateOutlined />, label: 'Security' },
+    {
+      key: '/settings/security',
+      icon: <SafetyCertificateOutlined />,
+      label: 'Security',
+    },
+    {
+      key: 'shortcuts',
+      icon: <KeyOutlined />,
+      label: 'Keyboard shortcuts',
+      extra: '?',
+    },
     { type: 'divider' },
-    { key: 'logout', icon: <LogoutOutlined />, label: 'Sign out', danger: true },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: 'Sign out',
+      danger: true,
+    },
   ];
 
   const onUserMenuClick: NonNullable<MenuProps['onClick']> = ({ key }) => {
     if (key === 'logout') {
       void logout();
+      return;
+    }
+    if (key === 'shortcuts') {
+      window.dispatchEvent(new Event(OPEN_SHORTCUTS_EVENT));
       return;
     }
     // Menu items are buttons rather than anchors, so the route change has to be
@@ -243,34 +274,36 @@ export function AppShell({
         <Sidebar branding={branding} about={about} collapsed={collapsed} navLabel="Main" />
       </Sider>
 
-      <Drawer
-        placement="left"
-        width={DRAWER_WIDTH}
-        open={drawerOpen}
-        onClose={closeDrawer}
-        styles={{
-          header: { padding: '0.5rem 0.75rem', borderBottom: 'none' },
-          // The nav supplies its own header, footer and internal scroller.
-          body: { padding: 0, overflow: 'hidden' },
-        }}
-        // Without this the panel does not exist until the first open, and the
-        // toggle's `aria-controls` would point at nothing.
-        forceRender
-      >
-        {/*
+      {mounted ? (
+        <Drawer
+          placement="left"
+          size={DRAWER_WIDTH}
+          open={drawerOpen}
+          onClose={closeDrawer}
+          styles={{
+            header: { padding: '0.5rem 0.75rem', borderBottom: 'none' },
+            // The nav supplies its own header, footer and internal scroller.
+            body: { padding: 0, overflow: 'hidden' },
+          }}
+          // Without this the panel does not exist until the first open, and the
+          // toggle's `aria-controls` would point at nothing.
+          forceRender
+        >
+          {/*
           Labelled apart from the sider's landmark: `forceRender` keeps both in
           the DOM, and two landmarks named "Main" is ambiguous even though only
           one is ever displayed.
         */}
-        <div id="tf-mobile-nav" style={{ height: '100%' }}>
-          <Sidebar
-            branding={branding}
-            about={about}
-            navLabel="Main (mobile)"
-            onNavigate={closeDrawer}
-          />
-        </div>
-      </Drawer>
+          <div id="tf-mobile-nav" style={{ height: '100%' }}>
+            <Sidebar
+              branding={branding}
+              about={about}
+              navLabel="Main (mobile)"
+              onNavigate={closeDrawer}
+            />
+          </div>
+        </Drawer>
+      ) : null}
 
       <Layout style={{ minWidth: 0 }}>
         <Header className="tf-shell__header tf-shell__header--app">
@@ -308,7 +341,12 @@ export function AppShell({
           >
             <Button
               type="text"
-              style={{ height: 40, paddingInline: 6, display: 'inline-flex', gap: 8 }}
+              style={{
+                height: 40,
+                paddingInline: 6,
+                display: 'inline-flex',
+                gap: 8,
+              }}
               aria-label={`Account menu for ${user.displayName?.trim() || user.username}`}
             >
               <Avatar size={28} src={avatarSrc} alt="">
@@ -324,6 +362,7 @@ export function AppShell({
         <Content className="tf-shell__content" id="main">
           {children}
         </Content>
+        <KeyboardShortcuts />
       </Layout>
     </Layout>
   );

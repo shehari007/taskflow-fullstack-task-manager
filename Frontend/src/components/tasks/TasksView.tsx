@@ -3,25 +3,35 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import useSWR from 'swr';
-import { Alert, App, Button, Grid, Pagination, Space, Typography } from 'antd';
-import { ExclamationCircleOutlined, PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { Alert, App, Button, Grid, Pagination, Segmented, Space, Typography } from 'antd';
+import {
+  BarsOutlined,
+  ExclamationCircleOutlined,
+  PlusOutlined,
+  ProjectOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import { ApiError, api, swrFetcher } from '@/lib/api';
 import { useAuth } from '@/providers/AuthProvider';
 import type { Pagination as PaginationMeta, Todo, TodoStatus } from '@/types/api';
 import { TaskFilters } from './TaskFilters';
+import { TaskBoard } from './TaskBoard';
 import { TaskList } from './TaskList';
 import { TaskFormModal } from './TaskFormModal';
 import { BulkActionBar } from './BulkActionBar';
 import { ExportMenu } from './ExportMenu';
 import {
   PAGE_SIZE_OPTIONS,
+  STATUS_META,
   clearedFilters,
   countActiveFilters,
   parseTaskFilters,
   serialiseTaskFilters,
   taskListPath,
   type TaskFilterState,
+  type TaskView,
 } from './task-utils';
+import { NEW_TASK_EVENT, TOGGLE_VIEW_EVENT } from '@/lib/app-events';
 
 export interface TaskListResponse {
   todos: Todo[];
@@ -118,16 +128,21 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
   /* Row actions                                                            */
   /* ---------------------------------------------------------------------- */
 
+  /** Spoken after a card moves, because a drop is otherwise silent. */
+  const [announcement, setAnnouncement] = useState('');
+
   /**
-   * Completion is applied to the cache first and reconciled afterwards.
+   * A status change is applied to the cache first and reconciled afterwards.
    *
-   * A checkbox that waits for a round trip before it ticks feels broken, and
-   * this is the action people perform most. On failure SWR rolls the row back
-   * and the toast explains why.
+   * A checkbox that waits for a round trip before it ticks feels broken, and a
+   * card that hangs in the air after the drop feels worse. These are the actions
+   * people perform most. On failure SWR rolls the change back and the toast
+   * explains why.
    */
-  const handleToggleDone = useCallback(
-    async (todo: Todo, done: boolean) => {
-      const nextStatus: TodoStatus = done ? 'done' : 'todo';
+  const handleSetStatus = useCallback(
+    async (todo: Todo, nextStatus: TodoStatus) => {
+      if (todo.status === nextStatus) return;
+      setAnnouncement(`Moved "${todo.title}" to ${STATUS_META[nextStatus].label}`);
 
       try {
         await mutate(
@@ -148,12 +163,18 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
           },
         );
       } catch (err) {
+        setAnnouncement(`"${todo.title}" could not be moved`);
         message.error(
           err instanceof ApiError ? err.message : 'That change could not be saved. Try again.',
         );
       }
     },
     [data, message, mutate],
+  );
+
+  const handleToggleDone = useCallback(
+    (todo: Todo, done: boolean) => handleSetStatus(todo, done ? 'done' : 'todo'),
+    [handleSetStatus],
   );
 
   const handleDuplicate = useCallback(
@@ -252,10 +273,47 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
   /* Form                                                                   */
   /* ---------------------------------------------------------------------- */
 
-  const openCreate = useCallback(() => {
+  const [createStatus, setCreateStatus] = useState<TodoStatus | undefined>(undefined);
+
+  const openCreate = useCallback((status?: TodoStatus) => {
     setEditing(null);
+    setCreateStatus(status);
     setFormOpen(true);
   }, []);
+
+  /*
+   * `?new=1` opens the form on arrival. The dashboard's "New task" buttons and
+   * the N shortcut on other pages both link here with it.
+   *
+   * Opened from an effect, after hydration, on purpose: the server cannot render
+   * a modal (it lives in a portal), so starting with it open makes the first
+   * client render disagree with the HTML and React rebuilds the whole page. The
+   * parameter is then removed so a reload, or the back button, does not open
+   * the form again.
+   */
+  useEffect(() => {
+    if (searchParams.get('new') !== '1') return;
+    openCreate();
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('new');
+    const search = next.toString();
+    window.history.replaceState(null, '', search ? `${pathname}?${search}` : pathname);
+  }, [openCreate, pathname, searchParams]);
+
+  // V switches layout, from the keyboard shortcut layer in the app shell.
+  useEffect(() => {
+    const onToggle = () =>
+      applyFilters({ view: filters.view === 'board' ? 'list' : 'board' }, 'push');
+    window.addEventListener(TOGGLE_VIEW_EVENT, onToggle);
+    return () => window.removeEventListener(TOGGLE_VIEW_EVENT, onToggle);
+  }, [applyFilters, filters.view]);
+
+  // The global shortcut, when it is pressed while this page is already open.
+  useEffect(() => {
+    const onNewTask = () => openCreate();
+    window.addEventListener(NEW_TASK_EVENT, onNewTask);
+    return () => window.removeEventListener(NEW_TASK_EVENT, onNewTask);
+  }, [openCreate]);
 
   const openEdit = useCallback((todo: Todo) => {
     setEditing(todo);
@@ -302,8 +360,17 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
         </div>
 
         <Space wrap>
+          <Segmented<TaskView>
+            aria-label="Layout"
+            value={filters.view}
+            onChange={(view) => applyFilters({ view }, 'push')}
+            options={[
+              { value: 'list', label: 'List', icon: <BarsOutlined /> },
+              { value: 'board', label: 'Board', icon: <ProjectOutlined /> },
+            ]}
+          />
           <ExportMenu filters={filters} total={total} />
-          <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>
             New task
           </Button>
         </Space>
@@ -332,24 +399,43 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
         />
       ) : null}
 
-      <TaskList
-        todos={todos}
-        loading={isLoading}
-        refreshing={isValidating && !isLoading}
-        timezone={user?.timezone}
-        hasActiveFilters={activeFilterCount > 0}
-        selectedIds={selectedIds}
-        onToggleSelect={handleToggleSelect}
-        onSelectAll={handleSelectAll}
-        onToggleDone={handleToggleDone}
-        onEdit={openEdit}
-        onDuplicate={handleDuplicate}
-        onDelete={handleDelete}
-        onClearFilters={handleClearFilters}
-        onCreate={openCreate}
-      />
+      {/* role="status" is already a polite live region. */}
+      <span role="status" className="tf-sr-only">
+        {announcement}
+      </span>
 
-      {total > 0 ? (
+      {filters.view === 'board' ? (
+        <TaskBoard
+          todos={todos}
+          total={total}
+          loading={isLoading}
+          timezone={user?.timezone}
+          onMove={(todo, status) => void handleSetStatus(todo, status)}
+          onEdit={openEdit}
+          onDuplicate={handleDuplicate}
+          onDelete={handleDelete}
+          onCreate={openCreate}
+        />
+      ) : (
+        <TaskList
+          todos={todos}
+          loading={isLoading}
+          refreshing={isValidating && !isLoading}
+          timezone={user?.timezone}
+          hasActiveFilters={activeFilterCount > 0}
+          selectedIds={selectedIds}
+          onToggleSelect={handleToggleSelect}
+          onSelectAll={handleSelectAll}
+          onToggleDone={handleToggleDone}
+          onEdit={openEdit}
+          onDuplicate={handleDuplicate}
+          onDelete={handleDelete}
+          onClearFilters={handleClearFilters}
+          onCreate={() => openCreate()}
+        />
+      )}
+
+      {total > 0 && filters.view === 'list' ? (
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Pagination
             current={filters.page}
@@ -379,6 +465,7 @@ export function TasksView({ initialData, initialFilters }: TasksViewProps) {
       <TaskFormModal
         open={formOpen}
         todo={editing}
+        defaultStatus={createStatus}
         tagOptions={tagOptions}
         onClose={() => setFormOpen(false)}
         onSaved={async () => {

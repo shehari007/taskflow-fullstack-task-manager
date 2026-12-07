@@ -17,6 +17,9 @@ export const TODO_PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const;
 export const TODO_SORTS = ['created', 'due', 'priority', 'position', 'title'] as const;
 
 export type TodoSort = (typeof TODO_SORTS)[number];
+
+/** How the task page lays the results out. Part of the URL like every filter. */
+export type TaskView = 'list' | 'board';
 export type SortOrder = 'asc' | 'desc';
 
 export interface TaskFilterState {
@@ -32,6 +35,7 @@ export interface TaskFilterState {
   order: SortOrder;
   page: number;
   pageSize: number;
+  view: TaskView;
 }
 
 /** Mirrors `listTodosQuerySchema`: 20 per page, newest first. */
@@ -52,6 +56,7 @@ export const DEFAULT_FILTERS: TaskFilterState = {
   order: 'desc',
   page: 1,
   pageSize: DEFAULT_PAGE_SIZE,
+  view: 'list',
 };
 
 /* -------------------------------------------------------------------------- */
@@ -145,6 +150,7 @@ export function parseTaskFilters(params: RawSearchParams): TaskFilterState {
     order: order === 'asc' ? 'asc' : 'desc',
     page: Math.max(1, toInt(readOne(params, 'page'), 1)),
     pageSize: clamp(toInt(readOne(params, 'pageSize'), DEFAULT_PAGE_SIZE), 1, MAX_PAGE_SIZE),
+    view: readOne(params, 'view') === 'board' ? 'board' : 'list',
   };
 }
 
@@ -172,6 +178,7 @@ export function serialiseTaskFilters(filters: TaskFilterState): string {
   if (filters.order !== DEFAULT_FILTERS.order) params.set('order', filters.order);
   if (filters.page !== 1) params.set('page', String(filters.page));
   if (filters.pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(filters.pageSize));
+  if (filters.view !== DEFAULT_FILTERS.view) params.set('view', filters.view);
 
   return params.toString();
 }
@@ -195,8 +202,20 @@ export function taskListPath(filters: TaskFilterState): string {
   if (filters.overdue) params.set('overdue', 'true');
   params.set('sort', filters.sort);
   params.set('order', filters.order);
-  params.set('page', String(filters.page));
-  params.set('pageSize', String(filters.pageSize));
+
+  /*
+   * The board shows every matching task in its column rather than one page of
+   * them, so it always asks for the first, largest page. The list keeps its own
+   * paging untouched, which is why switching layouts never rewrites `page` or
+   * `pageSize` in the URL.
+   */
+  if (filters.view === 'board') {
+    params.set('page', '1');
+    params.set('pageSize', String(MAX_PAGE_SIZE));
+  } else {
+    params.set('page', String(filters.page));
+    params.set('pageSize', String(filters.pageSize));
+  }
 
   return `/api/todos?${params.toString()}`;
 }
@@ -242,6 +261,7 @@ export function clearedFilters(filters: TaskFilterState): TaskFilterState {
     sort: filters.sort,
     order: filters.order,
     pageSize: filters.pageSize,
+    view: filters.view,
   };
 }
 

@@ -14,6 +14,8 @@ interface TaskFormModalProps {
   open: boolean;
   /** Null creates; a task edits it. */
   todo: Todo | null;
+  /** Status a new task starts in, e.g. the board column it was added from. */
+  defaultStatus?: TodoStatus;
   tagOptions: string[];
   onClose: () => void;
   onSaved: () => void | Promise<void>;
@@ -38,7 +40,14 @@ function isFormField(name: string): name is FormField {
   return (FORM_FIELDS as readonly string[]).includes(name);
 }
 
-export function TaskFormModal({ open, todo, tagOptions, onClose, onSaved }: TaskFormModalProps) {
+export function TaskFormModal({
+  open,
+  todo,
+  defaultStatus,
+  tagOptions,
+  onClose,
+  onSaved,
+}: TaskFormModalProps) {
   const { message } = App.useApp();
   const { settings } = useAuth();
   const [form] = Form.useForm<TaskFormValues>();
@@ -63,12 +72,12 @@ export function TaskFormModal({ open, todo, tagOptions, onClose, onSaved }: Task
     form.setFieldsValue({
       title: todo?.title ?? '',
       description: todo?.description ?? '',
-      status: todo?.status ?? 'todo',
+      status: todo?.status ?? defaultStatus ?? 'todo',
       priority: todo?.priority ?? 'medium',
       dueAt: todo?.dueAt ? dayjs(todo.dueAt) : null,
       tags: todo?.tags ?? [],
     });
-  }, [open, todo, form]);
+  }, [open, todo, defaultStatus, form]);
 
   const handleSubmit = async () => {
     let values: TaskFormValues;
